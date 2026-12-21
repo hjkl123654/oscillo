@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="920" height="390">
+  <rect width="920" height="390" rx="14" fill="#070c11" stroke="#1c394a" stroke-width="1.5"/>
+  <!-- Window chrome -->
+  <rect width="920" height="38" rx="14" fill="#0c151d"/>
+  <rect y="24" width="920" height="14" fill="#0c151d"/>
+  <circle cx="24" cy="19" r="6" fill="#ff5c7c"/>
+  <circle cx="44" cy="19" r="6" fill="#ffb454"/>
+  <circle cx="64" cy="19" r="6" fill="#22f3c4"/>
+  <text x="460" y="24" text-anchor="middle" fill="#7fa0b5" font-family="ui-monospace, Menlo, monospace" font-size="12">oscillo xray examples/demo-cassette.oscillo.json</text>
+
+  <g transform="translate(28, 70)" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13.5">
+    <text y="0" fill="#22f3c4" font-weight="700">─── Oscillo Cache X-Ray: demo-cassette.oscillo.json ───</text>
+    <text y="26" fill="#cce4f0">  Turns: 6 (3 comparable)   Tokens: 60,722   Cost: $0.1462</text>
+    <text y="50" fill="#cce4f0">  Cache Hit: <tspan fill="#22f3c4" font-weight="700">34.8%</tspan>   Saved: <tspan fill="#22f3c4">$0.0374</tspan>   Est. Wasted: <tspan fill="#ff5c7c" font-weight="700">$0.0782</tspan></text>
+    <text y="74" fill="#ffb454">  Top Causes: VOLATILE_TIMESTAMP (1), TOOL_ORDER_DRIFT (1)</text>
+
+    <line x1="0" y1="96" x2="864" y2="96" stroke="#183140"/>
+
+    <text y="124" fill="#8ca8b8">  [BASE] demo_tr_01 · claude-sonnet-4 · Baseline turn (13,840 cached write)</text>
+    <text y="150" fill="#22f3c4">  [HIT 96%] demo_tr_02 · claude-sonnet-4 · Stable prefix (96% cached, TTFT 285ms)</text>
+
+    <text y="182" fill="#ff5c7c" font-weight="700">  [VOLATILE_TIMESTAMP] demo_tr_03 · system:2</text>
+    <rect x="26" y="192" width="836" height="24" rx="4" fill="#ff5c7c" fill-opacity="0.14"/>
+    <text x="36" y="209" fill="#ff9bb0">- Always preserve deterministic formatting...</text>
+    <rect x="26" y="220" width="836" height="24" rx="4" fill="#22f3c4" fill-opacity="0.11"/>
+    <text x="36" y="237" fill="#7dfad9">+ Current server time: 2026-12-21T12:48:19Z</text>
+    <text y="264" fill="#ffb454">      wasted: $0.0393 · fix: Move timestamps into the final user message.</text>
+
+    <text y="294" fill="#ff5c7c" font-weight="700">  [TOOL_ORDER_DRIFT] demo_tr_04 · tools:1</text>
+    <text y="318" fill="#ffb454">      github_search, postgres_query → postgres_query, github_search</text>
+    <text y="342" fill="#7ea0b5">      wasted: $0.0389 · fix: Sort tools array deterministically by tool name.</text>
+  </g>
+</svg>

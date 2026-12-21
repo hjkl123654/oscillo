@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a bug in Oscillo proxy, Cache X-Ray, Chaos Lab, or Web UI
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Oscillo & Node.js version
+      placeholder: e.g. oscillo 0.1.0, Node 22.x
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: Command, provider, and redacted snippet.

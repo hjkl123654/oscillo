@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oscillo — LLM DevTools &amp; Prompt Cache X-Ray</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" id="liveDot" title="Connected"></span>
+        <span class="brand-logo">Oscillo</span>
+        <span class="mode-badge" id="modeBadge">LIVE</span>
+        <span class="chaos-pill hidden" id="chaosActivePill">CHAOS ON</span>
+        <span class="stab-pill hidden" id="stabilizerActivePill">STABILIZER ON</span>
+      </div>
+
+      <div class="kpi-strip" id="kpiStrip">
+        <div class="kpi-pill">
+          <span class="kpi-label" data-i18n="kpi_traces">Traces</span>
+          <span class="kpi-val" id="kpiTraces">0</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label" data-i18n="kpi_tokens">Tokens</span>
+          <span class="kpi-val" id="kpiTokens">0</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label" data-i18n="kpi_cost">Cost</span>
+          <span class="kpi-val" id="kpiCost">$0.00</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label" data-i18n="kpi_cache">Cache Hit</span>
+          <span class="kpi-val accent" id="kpiCache">0%</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label" data-i18n="kpi_wasted">Wasted</span>
+          <span class="kpi-val danger" id="kpiWasted">$0.00</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sim-group">
+          <select id="simScenario" class="select-sm" title="Simulate a live request through Oscillo proxy">
+            <option value="cache-hit" data-i18n="sim_hit">Sim: Cache Hit</option>
+            <option value="timestamp-bust" data-i18n="sim_ts">Sim: Timestamp Bust</option>
+            <option value="tool-order-bust" data-i18n="sim_tools">Sim: Tool Order Bust</option>
+            <option value="openai-tool" data-i18n="sim_openai">Sim: OpenAI Stream</option>
+          </select>
+          <button id="simBtn" class="btn btn-accent" data-i18n="btn_sim">Simulate</button>
+        </div>
+        <button id="exportBtn" class="btn" data-i18n="btn_export">Export Cassette</button>
+        <button id="clearBtn" class="btn btn-ghost" data-i18n="btn_clear">Clear</button>
+        <button id="langBtn" class="btn btn-icon" title="Switch language">中文</button>
+        <button id="themeBtn" class="btn btn-icon" title="Toggle theme">☀</button>
+      </div>
+    </header>
+
+    <section class="waveform-bar">
+      <div class="waveform-header">
+        <span class="waveform-title" data-i18n="wave_title">OSCILLOSCOPE · TOK/S &amp; CACHE PULSE</span>
+        <span class="waveform-meta" id="waveformMeta">Ready · awaiting LLM traffic</span>
+      </div>
+      <canvas id="waveformCanvas" height="84"></canvas>
+    </section>
+
+    <main class="workspace">
+      <aside class="waterfall-pane">
+        <div class="filter-bar">
+          <input id="searchInput" class="input-sm" type="search" placeholder="Search model, prompt, error..." data-i18n-placeholder="search_ph" />
+          <div class="filter-row">
+            <select id="providerFilter" class="select-sm">
+              <option value="all" data-i18n="filter_all">All Providers</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+              <option value="ollama">Ollama</option>
+              <option value="custom">Custom</option>
+            </select>
+            <label class="toggle-chip">
+              <input type="checkbox" id="bustOnlyToggle" />
+              <span data-i18n="filter_bust">Busts Only</span>
+            </label>
+          </div>
+        </div>
+        <div class="trace-list" id="traceList"></div>
+      </aside>
+
+      <section class="inspector-pane">
+        <div class="tab-bar" role="tablist">
+          <button class="tab active" data-tab="overview" data-i18n="tab_overview">Overview</button>
+          <button class="tab" data-tab="xray" data-i18n="tab_xray">Cache X-Ray</button>
+          <button class="tab" data-tab="replay" data-i18n="tab_replay">Replay &amp; Diff</button>
+          <button class="tab" data-tab="chaos" data-i18n="tab_chaos">Chaos Lab</button>
+          <button class="tab" data-tab="raw" data-i18n="tab_raw">Raw &amp; Cassette</button>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast-host" id="toastHost"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

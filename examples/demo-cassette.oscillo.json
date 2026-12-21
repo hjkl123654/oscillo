@@ -1,0 +1,977 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-21T13:11:22.606Z",
+  "generator": "oscillo@0.1.0",
+  "metadata": {
+    "name": "oscillo-demo-session",
+    "description": "Built-in demo cassette with healthy cache hit, timestamp bust, tool-order drift, OpenAI tool call, and 429 chaos trace.",
+    "traceCount": 6
+  },
+  "entries": [
+    {
+      "id": "demo_tr_01",
+      "fingerprint": "9e928cef815e3ceb80139d22",
+      "provider": "anthropic",
+      "method": "POST",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-4-20250514",
+      "stream": true,
+      "status": 200,
+      "lastUserText": "Audit our prompt prefix and explain how tool schemas impact token caching.",
+      "responseHeaders": {
+        "content-type": "text/event-stream",
+        "request-id": "req_demo_01"
+      },
+      "rawRequest": {
+        "model": "claude-sonnet-4-20250514",
+        "stream": true,
+        "max_tokens": 1024,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are Oscillo Agent, a senior TypeScript systems engineer.\nAlways preserve deterministic formatting and cite exact file paths and line numbers.\nFollow repository conventions: strict TypeScript, zero runtime dependencies, loopback-only local servers.\nWhen analyzing prompt cache invalidations, inspect tools -> system -> history in exact order.\nNever leak API keys, bearer tokens, or cookies in logs, traces, or exported cassettes.\nPrefer minimal, surgical patches backed by focused unit and integration tests.",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "name": "github_search",
+            "description": "Search repositories, issues, and pull requests across GitHub.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 10
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          },
+          {
+            "name": "postgres_query",
+            "description": "Execute a read-only SQL query against the analytics database.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "read_file",
+            "description": "Read UTF-8 text contents from a local workspace file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "number"
+                },
+                "endLine": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          {
+            "name": "run_tests",
+            "description": "Run unit tests via Vitest and return structured pass/fail summary.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "search_docs",
+            "description": "Query internal engineering design docs and RFCs.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "keyword": {
+                  "type": "string"
+                },
+                "topK": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "keyword"
+              ]
+            }
+          },
+          {
+            "name": "git_diff",
+            "description": "Return unified diff for staged or working-tree changes.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Audit our prompt prefix and explain how tool schemas impact token caching."
+          }
+        ]
+      },
+      "rawResponse": {
+        "id": "msg_demo_01",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-4-20250514",
+        "content": [
+          {
+            "type": "text",
+            "text": "I traced `src/core/protocols.ts` and `src/core/cache-xray.ts`. Your baseline Anthropic request uses 14.2k prompt tokens across 6 MCP tools and system instructions. Turn 2 will confirm whether `cache_control` hits as expected."
+          }
+        ]
+      },
+      "durationMs": 1420,
+      "ttftMs": 540,
+      "usage": {
+        "inputTokens": 420,
+        "outputTokens": 126,
+        "totalTokens": 14386,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 13840,
+        "estimatedInput": false,
+        "estimatedOutput": false,
+        "costUsd": 0.05505,
+        "inputUsd": 0.00126,
+        "outputUsd": 0.00189,
+        "cacheReadUsd": 0,
+        "cacheWriteUsd": 0.0519,
+        "cacheSavedUsd": 0
+      },
+      "timestamp": "2026-12-21T12:40:00.000Z"
+    },
+    {
+      "id": "demo_tr_02",
+      "fingerprint": "8c8c28f06cb1095d85073f6d",
+      "provider": "anthropic",
+      "method": "POST",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-4-20250514",
+      "stream": true,
+      "status": 200,
+      "lastUserText": "Great — now run Turn 2 with the exact same tools and system prompt.",
+      "responseHeaders": {
+        "content-type": "text/event-stream",
+        "request-id": "req_demo_02"
+      },
+      "rawRequest": {
+        "model": "claude-sonnet-4-20250514",
+        "stream": true,
+        "max_tokens": 1024,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are Oscillo Agent, a senior TypeScript systems engineer.\nAlways preserve deterministic formatting and cite exact file paths and line numbers.\nFollow repository conventions: strict TypeScript, zero runtime dependencies, loopback-only local servers.\nWhen analyzing prompt cache invalidations, inspect tools -> system -> history in exact order.\nNever leak API keys, bearer tokens, or cookies in logs, traces, or exported cassettes.\nPrefer minimal, surgical patches backed by focused unit and integration tests.",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "name": "github_search",
+            "description": "Search repositories, issues, and pull requests across GitHub.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 10
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          },
+          {
+            "name": "postgres_query",
+            "description": "Execute a read-only SQL query against the analytics database.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "read_file",
+            "description": "Read UTF-8 text contents from a local workspace file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "number"
+                },
+                "endLine": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          {
+            "name": "run_tests",
+            "description": "Run unit tests via Vitest and return structured pass/fail summary.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "search_docs",
+            "description": "Query internal engineering design docs and RFCs.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "keyword": {
+                  "type": "string"
+                },
+                "topK": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "keyword"
+              ]
+            }
+          },
+          {
+            "name": "git_diff",
+            "description": "Return unified diff for staged or working-tree changes.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Audit our prompt prefix and explain how tool schemas impact token caching."
+          },
+          {
+            "role": "assistant",
+            "content": "I traced `src/core/protocols.ts` and `src/core/cache-xray.ts`. Your baseline Anthropic request uses 14.2k prompt tokens across 6 MCP tools and system instructions. Turn 2 will confirm whether `cache_control` hits as expected."
+          },
+          {
+            "role": "user",
+            "content": "Great — now run Turn 2 with the exact same tools and system prompt."
+          }
+        ]
+      },
+      "rawResponse": {
+        "id": "msg_demo_02",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-4-20250514",
+        "content": [
+          {
+            "type": "text",
+            "text": "Prompt cache hit confirmed: 13,840 tokens served from Anthropic cache read (96% hit rate), cutting input latency to 285ms TTFT and saving $0.0374 on this single turn."
+          }
+        ]
+      },
+      "durationMs": 890,
+      "ttftMs": 285,
+      "usage": {
+        "inputTokens": 580,
+        "outputTokens": 98,
+        "totalTokens": 14518,
+        "cacheReadTokens": 13840,
+        "cacheWriteTokens": 0,
+        "estimatedInput": false,
+        "estimatedOutput": false,
+        "costUsd": 0.007362,
+        "inputUsd": 0.00174,
+        "outputUsd": 0.00147,
+        "cacheReadUsd": 0.004152,
+        "cacheWriteUsd": 0,
+        "cacheSavedUsd": 0.037368
+      },
+      "timestamp": "2026-12-21T12:40:18.000Z"
+    },
+    {
+      "id": "demo_tr_03",
+      "fingerprint": "9c524b832fb2934504380d06",
+      "provider": "anthropic",
+      "method": "POST",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-4-20250514",
+      "stream": true,
+      "status": 200,
+      "lastUserText": "Why did my input bill jump 8x on this request?",
+      "responseHeaders": {
+        "content-type": "text/event-stream",
+        "request-id": "req_demo_03"
+      },
+      "rawRequest": {
+        "model": "claude-sonnet-4-20250514",
+        "stream": true,
+        "max_tokens": 1024,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are Oscillo Agent, a senior TypeScript systems engineer.\nCurrent server time: 2026-12-21T12:48:19Z\nAlways preserve deterministic formatting and cite exact file paths and line numbers.\nFollow repository conventions: strict TypeScript, zero runtime dependencies, loopback-only local servers.\nWhen analyzing prompt cache invalidations, inspect tools -> system -> history in exact order.\nNever leak API keys, bearer tokens, or cookies in logs, traces, or exported cassettes.\nPrefer minimal, surgical patches backed by focused unit and integration tests.",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "name": "github_search",
+            "description": "Search repositories, issues, and pull requests across GitHub.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 10
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          },
+          {
+            "name": "postgres_query",
+            "description": "Execute a read-only SQL query against the analytics database.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "read_file",
+            "description": "Read UTF-8 text contents from a local workspace file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "number"
+                },
+                "endLine": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          {
+            "name": "run_tests",
+            "description": "Run unit tests via Vitest and return structured pass/fail summary.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "search_docs",
+            "description": "Query internal engineering design docs and RFCs.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "keyword": {
+                  "type": "string"
+                },
+                "topK": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "keyword"
+              ]
+            }
+          },
+          {
+            "name": "git_diff",
+            "description": "Return unified diff for staged or working-tree changes.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Audit our prompt prefix and explain how tool schemas impact token caching."
+          },
+          {
+            "role": "assistant",
+            "content": "I traced `src/core/protocols.ts` and `src/core/cache-xray.ts`. Your baseline Anthropic request uses 14.2k prompt tokens across 6 MCP tools and system instructions. Turn 2 will confirm whether `cache_control` hits as expected."
+          },
+          {
+            "role": "user",
+            "content": "Great — now run Turn 2 with the exact same tools and system prompt."
+          },
+          {
+            "role": "assistant",
+            "content": "Prompt cache hit confirmed: 13,840 tokens served from Anthropic cache read (96% hit rate), cutting input latency to 285ms TTFT and saving $0.0374 on this single turn."
+          },
+          {
+            "role": "user",
+            "content": "Why did my input bill jump 8x on this request?"
+          }
+        ]
+      },
+      "rawResponse": {
+        "id": "msg_demo_03",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-4-20250514",
+        "content": [
+          {
+            "type": "text",
+            "text": "Warning: injecting `Current server time: 2026-12-21T12:48:19Z` into line 2 of the system prompt invalidated the entire prefix cache. Move timestamps to the final user turn to recover the 96% hit rate."
+          }
+        ]
+      },
+      "durationMs": 1840,
+      "ttftMs": 810,
+      "usage": {
+        "inputTokens": 14560,
+        "outputTokens": 146,
+        "totalTokens": 14706,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "estimatedInput": false,
+        "estimatedOutput": false,
+        "costUsd": 0.04587,
+        "inputUsd": 0.04368,
+        "outputUsd": 0.00219,
+        "cacheReadUsd": 0,
+        "cacheWriteUsd": 0,
+        "cacheSavedUsd": 0
+      },
+      "timestamp": "2026-12-21T12:40:41.000Z"
+    },
+    {
+      "id": "demo_tr_04",
+      "fingerprint": "d97f55f6fa0db7db4293aee3",
+      "provider": "anthropic",
+      "method": "POST",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-4-20250514",
+      "stream": true,
+      "status": 200,
+      "lastUserText": "I removed the timestamp from the system prompt. Did caching recover?",
+      "responseHeaders": {
+        "content-type": "text/event-stream",
+        "request-id": "req_demo_04"
+      },
+      "rawRequest": {
+        "model": "claude-sonnet-4-20250514",
+        "stream": true,
+        "max_tokens": 1024,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are Oscillo Agent, a senior TypeScript systems engineer.\nAlways preserve deterministic formatting and cite exact file paths and line numbers.\nFollow repository conventions: strict TypeScript, zero runtime dependencies, loopback-only local servers.\nWhen analyzing prompt cache invalidations, inspect tools -> system -> history in exact order.\nNever leak API keys, bearer tokens, or cookies in logs, traces, or exported cassettes.\nPrefer minimal, surgical patches backed by focused unit and integration tests.",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "name": "postgres_query",
+            "description": "Execute a read-only SQL query against the analytics database.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "github_search",
+            "description": "Search repositories, issues, and pull requests across GitHub.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 10
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          },
+          {
+            "name": "read_file",
+            "description": "Read UTF-8 text contents from a local workspace file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "number"
+                },
+                "endLine": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          {
+            "name": "run_tests",
+            "description": "Run unit tests via Vitest and return structured pass/fail summary.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "search_docs",
+            "description": "Query internal engineering design docs and RFCs.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "keyword": {
+                  "type": "string"
+                },
+                "topK": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "keyword"
+              ]
+            }
+          },
+          {
+            "name": "git_diff",
+            "description": "Return unified diff for staged or working-tree changes.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Audit our prompt prefix and explain how tool schemas impact token caching."
+          },
+          {
+            "role": "assistant",
+            "content": "I traced `src/core/protocols.ts` and `src/core/cache-xray.ts`. Your baseline Anthropic request uses 14.2k prompt tokens across 6 MCP tools and system instructions. Turn 2 will confirm whether `cache_control` hits as expected."
+          },
+          {
+            "role": "user",
+            "content": "I removed the timestamp from the system prompt. Did caching recover?"
+          }
+        ]
+      },
+      "rawResponse": {
+        "id": "msg_demo_04",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-4-20250514",
+        "content": [
+          {
+            "type": "text",
+            "text": "Cache bust detected in tool definitions: `github_search` and `postgres_query` swapped positions in the `tools` array. Providers hash tool definitions byte-for-byte before the system prompt — sort tools alphabetically before every request."
+          }
+        ]
+      },
+      "durationMs": 1590,
+      "ttftMs": 745,
+      "usage": {
+        "inputTokens": 14410,
+        "outputTokens": 134,
+        "totalTokens": 14544,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "estimatedInput": false,
+        "estimatedOutput": false,
+        "costUsd": 0.04524,
+        "inputUsd": 0.04323,
+        "outputUsd": 0.00201,
+        "cacheReadUsd": 0,
+        "cacheWriteUsd": 0,
+        "cacheSavedUsd": 0
+      },
+      "timestamp": "2026-12-21T12:41:07.000Z"
+    },
+    {
+      "id": "demo_tr_05",
+      "fingerprint": "9cb1551498a3dc6d4046d806",
+      "provider": "openai",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "model": "gpt-4.1",
+      "stream": true,
+      "status": 200,
+      "lastUserText": "Verify the latest branch before creating a release.",
+      "responseHeaders": {
+        "content-type": "text/event-stream",
+        "x-request-id": "req_oai_demo_05"
+      },
+      "rawRequest": {
+        "model": "gpt-4.1",
+        "stream": true,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a CI verification agent. Run tests and verify diff safety."
+          },
+          {
+            "role": "user",
+            "content": "Verify the latest branch before creating a release."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "run_tests",
+              "description": "Run unit tests via Vitest and return structured pass/fail summary.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "filter": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "git_diff",
+              "description": "Return unified diff for staged or working-tree changes.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "rawResponse": {
+        "id": "chatcmpl_demo_05",
+        "model": "gpt-4.1",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Checking test suite health via `run_tests` and inspecting `git_diff` for any unredacted credentials before opening the PR."
+            },
+            "finish_reason": "tool_calls"
+          }
+        ]
+      },
+      "durationMs": 1120,
+      "ttftMs": 360,
+      "usage": {
+        "inputTokens": 1240,
+        "outputTokens": 108,
+        "totalTokens": 2372,
+        "cacheReadTokens": 1024,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 42,
+        "estimatedInput": false,
+        "estimatedOutput": false,
+        "costUsd": 0.003856,
+        "inputUsd": 0.00248,
+        "outputUsd": 0.000864,
+        "cacheReadUsd": 0.000512,
+        "cacheWriteUsd": 0,
+        "cacheSavedUsd": 0.001536
+      },
+      "timestamp": "2026-12-21T12:41:34.000Z"
+    },
+    {
+      "id": "demo_tr_06",
+      "fingerprint": "8c8c28f06cb1095d85073f6d",
+      "provider": "anthropic",
+      "method": "POST",
+      "path": "/v1/messages",
+      "model": "claude-sonnet-4-20250514",
+      "stream": true,
+      "status": 429,
+      "lastUserText": "Great — now run Turn 2 with the exact same tools and system prompt.",
+      "responseHeaders": {
+        "content-type": "application/json",
+        "retry-after": "2",
+        "x-oscillo-chaos": "http-429"
+      },
+      "rawRequest": {
+        "model": "claude-sonnet-4-20250514",
+        "stream": true,
+        "max_tokens": 1024,
+        "system": [
+          {
+            "type": "text",
+            "text": "You are Oscillo Agent, a senior TypeScript systems engineer.\nAlways preserve deterministic formatting and cite exact file paths and line numbers.\nFollow repository conventions: strict TypeScript, zero runtime dependencies, loopback-only local servers.\nWhen analyzing prompt cache invalidations, inspect tools -> system -> history in exact order.\nNever leak API keys, bearer tokens, or cookies in logs, traces, or exported cassettes.\nPrefer minimal, surgical patches backed by focused unit and integration tests.",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ],
+        "tools": [
+          {
+            "name": "github_search",
+            "description": "Search repositories, issues, and pull requests across GitHub.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "number",
+                  "default": 10
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          },
+          {
+            "name": "postgres_query",
+            "description": "Execute a read-only SQL query against the analytics database.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sql"
+              ]
+            }
+          },
+          {
+            "name": "read_file",
+            "description": "Read UTF-8 text contents from a local workspace file.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "number"
+                },
+                "endLine": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "path"
+              ]
+            }
+          },
+          {
+            "name": "run_tests",
+            "description": "Run unit tests via Vitest and return structured pass/fail summary.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "search_docs",
+            "description": "Query internal engineering design docs and RFCs.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "keyword": {
+                  "type": "string"
+                },
+                "topK": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "keyword"
+              ]
+            }
+          },
+          {
+            "name": "git_diff",
+            "description": "Return unified diff for staged or working-tree changes.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Audit our prompt prefix and explain how tool schemas impact token caching."
+          },
+          {
+            "role": "assistant",
+            "content": "I traced `src/core/protocols.ts` and `src/core/cache-xray.ts`. Your baseline Anthropic request uses 14.2k prompt tokens across 6 MCP tools and system instructions. Turn 2 will confirm whether `cache_control` hits as expected."
+          },
+          {
+            "role": "user",
+            "content": "Great — now run Turn 2 with the exact same tools and system prompt."
+          }
+        ]
+      },
+      "rawResponse": {
+        "type": "error",
+        "error": {
+          "type": "rate_limit_error",
+          "message": "[Oscillo Chaos] Simulated 429 rate limit exceeded"
+        }
+      },
+      "durationMs": 120,
+      "ttftMs": null,
+      "usage": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "estimatedInput": false,
+        "estimatedOutput": false,
+        "costUsd": 0,
+        "inputUsd": 0,
+        "outputUsd": 0,
+        "cacheReadUsd": 0,
+        "cacheWriteUsd": 0,
+        "cacheSavedUsd": 0
+      },
+      "timestamp": "2026-12-21T12:41:58.000Z"
+    }
+  ]
+}

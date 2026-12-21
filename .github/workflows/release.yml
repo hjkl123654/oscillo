@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: "https://registry.npmjs.org"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+
+      - name: Pack standalone oscillo tarball
+        run: |
+          npm pack --pack-destination "$GITHUB_WORKSPACE"
+          ls -lh oscillo-*.tgz
+
+      - name: Smoke-test packed tarball via npx
+        run: |
+          TGZ=$(ls oscillo-*.tgz | head -n 1)
+          npx -y "./$TGZ" --version
+          npx -y "./$TGZ" xray examples/demo-cassette.oscillo.json
+
+      - name: Create GitHub Release with tarball asset
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: oscillo-*.tgz
+
+      - name: Publish to npm (optional, when NPM_TOKEN secret is set)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            npm publish --access public --provenance
+          else
+            echo "NPM_TOKEN not configured; skipping npm publish (GitHub Release tarball is live)."
+          fi

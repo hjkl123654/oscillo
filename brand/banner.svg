@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05090d"/>
+      <stop offset="55%" stop-color="#08141c"/>
+      <stop offset="100%" stop-color="#051116"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22f3c4" stop-opacity="0.2"/>
+      <stop offset="35%" stop-color="#22f3c4" stop-opacity="1"/>
+      <stop offset="68%" stop-color="#4ec8ff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#ff5c7c" stop-opacity="0.9"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-40%" width="120%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#183846" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="#1e4959" stroke-width="2"/>
+
+  <!-- Oscilloscope waveform -->
+  <path d="M 40 215 H 240 L 270 185 L 295 235 L 330 115 L 365 255 L 400 155 L 430 215 H 640 L 668 178 L 695 244 L 728 96 L 762 248 L 792 175 L 818 215 H 960 L 988 150 L 1018 258 L 1048 168 L 1078 215 H 1160"
+        fill="none" stroke="url(#wave)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+
+  <!-- Highlight dots -->
+  <circle cx="330" cy="115" r="7" fill="#22f3c4" filter="url(#glow)"/>
+  <circle cx="728" cy="96" r="7" fill="#4ec8ff" filter="url(#glow)"/>
+  <circle cx="1018" cy="258" r="7" fill="#ff5c7c" filter="url(#glow)"/>
+
+  <!-- Brand title -->
+  <g transform="translate(88, 92)">
+    <circle cx="0" cy="-16" r="7" fill="#22f3c4" filter="url(#glow)"/>
+    <text x="20" y="-10" fill="#22f3c4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="2.4">LOCAL-FIRST · ZERO RUNTIME DEPS · MIT</text>
+    <text x="0" y="54" fill="#eef9ff" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" letter-spacing="-2">Oscillo</text>
+    <text x="0" y="96" fill="#90b4c7" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="500">Chrome DevTools + Prompt Cache X-Ray + $0 CI Cassette Replay for LLM APIs</text>
+  </g>
+
+  <!-- Bottom pills -->
+  <g transform="translate(88, 258)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">
+    <rect x="0" y="0" width="176" height="32" rx="16" fill="#0d2226" stroke="#22f3c4" stroke-opacity="0.5"/>
+    <text x="88" y="21" text-anchor="middle" fill="#22f3c4">CACHE HIT 96%</text>
+
+    <rect x="190" y="0" width="212" height="32" rx="16" fill="#27121b" stroke="#ff5c7c" stroke-opacity="0.5"/>
+    <text x="296" y="21" text-anchor="middle" fill="#ff7d97">VOLATILE_TIMESTAMP</text>
+
+    <rect x="416" y="0" width="180" height="32" rx="16" fill="#0f2030" stroke="#4ec8ff" stroke-opacity="0.5"/>
+    <text x="506" y="21" text-anchor="middle" fill="#6cd3ff">CHAOS 429 / 529</text>
+
+    <rect x="610" y="0" width="166" height="32" rx="16" fill="#131f2a" stroke="#7ea0b5" stroke-opacity="0.5"/>
+    <text x="693" y="21" text-anchor="middle" fill="#cfe4f0">$0 CI MOCK</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a new protocol adapter, X-Ray rule, or Chaos mode
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use case
+      description: What workflow or pain point does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should the CLI, API, or DevTools UI behave?

@@ -1,0 +1,73 @@
+name: "Oscillo Prompt Cache X-Ray Gate"
+description: "Audit LLM session cassettes or JSONL traces for prompt cache misses, report wasted USD, and optionally gate CI on minimum hit rate."
+branding:
+  icon: "activity"
+  color: "green"
+
+inputs:
+  file:
+    description: "Path to .oscillo.json cassette or .jsonl trace file"
+    required: true
+  min-hit-rate:
+    description: "Optional minimum average cache hit rate (0..1) to pass CI gate"
+    required: false
+    default: ""
+  html-out:
+    description: "Optional output path for standalone dark-mode HTML X-Ray scorecard"
+    required: false
+    default: ""
+  version:
+    description: "Oscillo release version to run"
+    required: false
+    default: "0.1.0"
+
+outputs:
+  hit-rate:
+    description: "Average prompt cache hit rate (0..1)"
+    value: ${{ steps.xray.outputs.hit-rate }}
+  bust-count:
+    description: "Number of cache-bust turns detected"
+    value: ${{ steps.xray.outputs.bust-count }}
+  wasted-usd:
+    description: "Estimated wasted USD due to cache invalidations"
+    value: ${{ steps.xray.outputs.wasted-usd }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Oscillo Prompt Cache X-Ray
+      id: xray
+      shell: bash
+      run: |
+        set -euo pipefail
+        TGZ_URL="https://github.com/hjkl123654/oscillo/releases/download/v${{ inputs.version }}/oscillo-${{ inputs.version }}.tgz"
+        EXTRA_ARGS=()
+        if [ -n "${{ inputs.html-out }}" ]; then
+          EXTRA_ARGS+=(--html "${{ inputs.html-out }}")
+        fi
+
+        npx -y "$TGZ_URL" xray "${{ inputs.file }}" --json "${EXTRA_ARGS[@]}" > oscillo-xray.json
+
+        HIT_RATE=$(node -e "const r = JSON.parse(require('fs').readFileSync('oscillo-xray.json','utf8')); console.log(r.summary.avgCacheHitRate);")
+        BUST_COUNT=$(node -e "const r = JSON.parse(require('fs').readFileSync('oscillo-xray.json','utf8')); console.log(r.summary.cacheBustTurns);")
+        WASTED_USD=$(node -e "const r = JSON.parse(require('fs').readFileSync('oscillo-xray.json','utf8')); console.log(r.summary.totalWastedUsd);")
+
+        echo "hit-rate=$HIT_RATE" >> "$GITHUB_OUTPUT"
+        echo "bust-count=$BUST_COUNT" >> "$GITHUB_OUTPUT"
+        echo "wasted-usd=$WASTED_USD" >> "$GITHUB_OUTPUT"
+
+        {
+          echo "## Oscillo Prompt Cache X-Ray"
+          echo ""
+          echo "| Metric | Value |"
+          echo "|---|---|"
+          echo "| Avg Cache Hit Rate | \`${HIT_RATE}\` |"
+          echo "| Cache Bust Turns | \`${BUST_COUNT}\` |"
+          echo "| Est. Wasted USD | \`\$${WASTED_USD}\` |"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ -n "${{ inputs.min-hit-rate }}" ]; then
+          npx -y "$TGZ_URL" xray "${{ inputs.file }}" --min-hit-rate "${{ inputs.min-hit-rate }}"
+        else
+          npx -y "$TGZ_URL" xray "${{ inputs.file }}"
+        fi
