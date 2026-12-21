@@ -169,6 +169,13 @@ pnpm test
 pnpm demo
 ```
 
+## More Local-First AI Tools
+
+Part of a zero-cloud, local-first AI developer toolchain:
+
+- **[ToolCrate](https://github.com/hjkl123654/toolcrate)** — Trust score, token-cost audit, safe cross-client install, and rug-pull SHA-256 lockfile for MCP servers.
+- **[Lumen](https://github.com/hjkl123654/lumen)** — Local-first AI second brain with offline hybrid search (SQLite FTS5 + embeddings), OCR, and cited Ollama Q&A.
+
 ## License
 
 [MIT](./LICENSE) © 2026 [hjkl123654](https://github.com/hjkl123654)

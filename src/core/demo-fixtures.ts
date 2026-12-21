@@ -407,11 +407,16 @@ export function createDemoTraces(): TraceRecord[] {
 
 export function buildDemoSimulationPayload(
   scenario: 'cache-hit' | 'timestamp-bust' | 'tool-order-bust' | 'openai-tool' = 'cache-hit',
+  previousAgentTrace?: TraceRecord,
 ): { path: string; headers: Record<string, string>; body: unknown } {
   if (scenario === 'openai-tool') {
     return {
       path: '/demo-upstream/v1/chat/completions',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer sk-demo-local-only' },
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'Bearer sk-demo-local-only',
+        'x-oscillo-session': 'demo-openai-worker',
+      },
       body: {
         model: 'gpt-4.1',
         stream: true,
@@ -427,11 +432,26 @@ export function buildDemoSimulationPayload(
   }
 
   const nowIso = new Date().toISOString();
+  const prevTools = previousAgentTrace?.tools?.length && previousAgentTrace.tools.length >= 2
+    ? previousAgentTrace.tools
+    : DEMO_TOOLS_A;
+  const prevSys = previousAgentTrace?.systemPrompt || BASE_SYSTEM_PROMPT;
+  const prevMsgs = previousAgentTrace?.messages?.length
+    ? previousAgentTrace.messages.map((m) => ({ role: m.role, content: m.content }))
+    : [
+        { role: 'user', content: 'Audit our prompt prefix and explain how tool schemas impact token caching.' },
+        { role: 'assistant', content: 'Baseline prefix cached across 6 MCP tools and system prompt.' },
+      ];
+
+  const baseLines = BASE_SYSTEM_PROMPT.split('\n');
   const sys =
     scenario === 'timestamp-bust'
-      ? `Current server time: ${nowIso}\n${BASE_SYSTEM_PROMPT}`
-      : BASE_SYSTEM_PROMPT;
-  const tools = scenario === 'tool-order-bust' ? DEMO_TOOLS_SWAPPED : DEMO_TOOLS_A;
+      ? [baseLines[0], `Current server time: ${nowIso}`, ...baseLines.slice(1)].join('\n')
+      : prevSys;
+  const tools =
+    scenario === 'tool-order-bust'
+      ? [prevTools[1], prevTools[0], ...prevTools.slice(2)]
+      : prevTools;
   const userText =
     scenario === 'timestamp-bust'
       ? 'Re-run turn with an injected timestamp in the system prompt.'
@@ -439,12 +459,19 @@ export function buildDemoSimulationPayload(
         ? 'Re-run turn with swapped tool order.'
         : 'Confirm cache hit with identical tools and system prompt.';
 
+  const messages = [
+    ...prevMsgs,
+    ...(previousAgentTrace?.assistantText ? [{ role: 'assistant', content: previousAgentTrace.assistantText }] : []),
+    { role: 'user', content: userText },
+  ];
+
   return {
     path: '/demo-upstream/v1/messages',
     headers: {
       'content-type': 'application/json',
       'x-api-key': 'sk-ant-demo-local-only',
       'anthropic-version': '2023-06-01',
+      'x-oscillo-session': 'demo-agent-session',
     },
     body: {
       model: 'claude-sonnet-4-20250514',
@@ -452,11 +479,7 @@ export function buildDemoSimulationPayload(
       max_tokens: 512,
       system: [{ type: 'text', text: sys, cache_control: { type: 'ephemeral' } }],
       tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.schema })),
-      messages: [
-        { role: 'user', content: 'Audit our prompt prefix and explain how tool schemas impact token caching.' },
-        { role: 'assistant', content: 'Baseline prefix cached across 6 MCP tools and system prompt.' },
-        { role: 'user', content: userText },
-      ],
+      messages,
     },
   };
 }

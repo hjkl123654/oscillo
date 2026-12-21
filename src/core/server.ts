@@ -504,7 +504,10 @@ export async function createOscilloServer(
           // default scenario
         }
       }
-      const sim = buildDemoSimulationPayload(scenario);
+      const prevAgent = [...store.list()]
+        .reverse()
+        .find((tr) => tr.sessionId === 'demo-agent-session' && tr.status < 400);
+      const sim = buildDemoSimulationPayload(scenario, prevAgent);
       const resp = await fetch(`${selfUrl}${sim.path}`, {
         method: 'POST',
         headers: sim.headers,

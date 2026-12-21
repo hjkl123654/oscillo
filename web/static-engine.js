@@ -530,22 +530,49 @@ export function createStaticPlayground() {
         }
       }
 
-      let tools = scenario === 'tool-order-bust' ? SWAPPED_TOOLS : BASE_TOOLS;
+      const prevAgent = [...traces]
+        .reverse()
+        .find((tr) => tr.sessionId === 'demo-agent-session' && tr.status < 400);
+
+      const prevTools = prevAgent?.tools?.length >= 2 ? prevAgent.tools : BASE_TOOLS;
+      const prevSystem = prevAgent?.systemPrompt || BASE_SYSTEM;
+      const prevMessages = prevAgent?.messages?.length
+        ? prevAgent.messages
+        : [{ role: 'user', content: 'Audit our prompt prefix and explain how tool schemas impact token caching.' }];
+
+      let tools = prevTools;
       let stabilizationsApplied = [];
-      if (stabilizer.enabled && stabilizer.sortTools && scenario === 'tool-order-bust') {
-        tools = [...tools].sort((a, b) => a.name.localeCompare(b.name));
-        stabilizationsApplied = ['sort_tools'];
+      let systemPrompt = prevSystem;
+
+      if (scenario === 'timestamp-bust') {
+        const lines = BASE_SYSTEM.split('\n');
+        systemPrompt = [lines[0], `Current server time: ${now}`, ...lines.slice(1)].join('\n');
+      } else if (scenario === 'tool-order-bust') {
+        tools = [prevTools[1], prevTools[0], ...prevTools.slice(2)];
+        if (stabilizer.enabled && stabilizer.sortTools) {
+          tools = [...tools].sort((a, b) => a.name.localeCompare(b.name));
+          stabilizationsApplied = ['sort_tools'];
+        }
       }
-      const systemPrompt = scenario === 'timestamp-bust' ? `Current server time: ${now}\n${BASE_SYSTEM}` : BASE_SYSTEM;
+
       const isOpenai = scenario === 'openai-tool';
-      const busted = scenario === 'timestamp-bust' || (scenario === 'tool-order-bust' && stabilizationsApplied.length === 0);
+      const toolsChanged = tools.map((t) => t.name).join('\0') !== prevTools.map((t) => t.name).join('\0');
+      const busted = !isOpenai && (scenario === 'timestamp-bust' || (scenario === 'tool-order-bust' && toolsChanged));
       const reply = isOpenai
         ? '[Playground] OpenAI-compatible stream simulated cleanly.'
-        : stabilizationsApplied.length
+        : stabilizationsApplied.length && !toolsChanged
           ? '[Playground] Auto-Stabilizer sorted tools alphabetically — cache hit preserved!'
           : busted
             ? `[Playground] Cache invalidated (${scenario}). Open Cache X-Ray tab for exact diff.`
             : '[Playground] Prompt prefix matched cleanly (13,840 cached tokens).';
+
+      const nextMessages = isOpenai
+        ? [{ role: 'user', content: `Simulated scenario: ${scenario}` }]
+        : [
+            ...prevMessages,
+            ...(prevAgent?.assistantText ? [{ role: 'assistant', content: prevAgent.assistantText }] : []),
+            { role: 'user', content: `Simulated scenario: ${scenario}` },
+          ];
 
       const tr = {
         id,
@@ -562,11 +589,7 @@ export function createStaticPlayground() {
         durationMs: (busted ? 1520 : 880) + Number(chaos.latencyMs || 0),
         tokensPerSec: busted ? 82.5 : 108.4,
         systemPrompt: isOpenai ? 'You are Oscillo simulated CI agent.' : systemPrompt,
-        messages: [
-          { role: 'user', content: 'Audit our prompt prefix and explain how tool schemas impact token caching.' },
-          { role: 'assistant', content: 'Baseline prefix cached across 6 MCP tools and system prompt.' },
-          { role: 'user', content: `Simulated scenario: ${scenario}` },
-        ],
+        messages: nextMessages,
         tools: isOpenai ? [BASE_TOOLS[3]] : tools,
         hasCacheControl: !isOpenai,
         assistantText: reply,
@@ -580,7 +603,7 @@ export function createStaticPlayground() {
         stabilizationsApplied,
         requestHeaders: { 'x-api-key': 'sk-ant-...demo' },
         responseHeaders: { 'content-type': 'text/event-stream' },
-        rawRequest: { model: isOpenai ? 'gpt-4.1' : 'claude-sonnet-4-20250514', scenario, system: systemPrompt, tools },
+        rawRequest: { model: isOpenai ? 'gpt-4.1' : 'claude-sonnet-4-20250514', scenario, system: systemPrompt, tools, messages: nextMessages },
         rawResponse: { streamed: true, text: reply },
         error: null,
       };

@@ -28,6 +28,30 @@ const I18N = {
     tab_raw: 'Raw & Cassette',
     empty_traces: 'No traces captured yet. Click "Simulate" or point your SDK base URL here.',
     empty_select: 'Select a trace from the left waterfall to inspect it.',
+    btn_copy_curl: 'Copy as curl',
+    btn_copy_env: 'Copy Env Setup',
+    card_token_budget: 'Token Budget Breakdown',
+    card_system_prompt: 'System Prompt',
+    card_conversation: 'Conversation',
+    card_compare: 'Compare Baseline (Turn A) vs Selected (Turn B)',
+    opt_auto_prev: 'Auto (previous turn)',
+    btn_copy_fix: 'Copy Fix Snippet',
+    card_replay_overrides: 'Replay Request Overrides',
+    btn_run_replay: 'Run Replay & Diff',
+    card_replay_delta: 'Replay Delta & Diff',
+    card_chaos_rules: 'Live Chaos Engineering Rules',
+    btn_test_chaos: 'Test Chaos Now',
+    btn_apply_chaos: 'Apply Chaos Config',
+    lbl_enable_chaos: 'Enable Chaos Fault Injection',
+    card_stabilizer: 'In-Flight Prompt Cache Auto-Stabilizer (--stabilize-cache)',
+    btn_save_stab: 'Save Auto-Stabilizer',
+    lbl_enable_stab: 'Enable Automatic Request Prefix Stabilization',
+    lbl_sort_tools: 'Sort tools[] alphabetically before forwarding (prevents TOOL_ORDER_DRIFT)',
+    lbl_inject_cc: 'Auto-inject Anthropic cache_control: { type: "ephemeral" } breakpoint when missing',
+    card_ci_cmd: 'CI Cassette Replay Command',
+    btn_dl_cassette: 'Download .oscillo.json',
+    card_raw_req: 'Redacted Request JSON',
+    card_raw_resp: 'Response JSON',
   },
   zh: {
     kpi_traces: '请求数',
@@ -49,10 +73,34 @@ const I18N = {
     tab_overview: '总览与对话',
     tab_xray: '缓存 X 光',
     tab_replay: '重放与对比',
-    tab_chaos: '混沌故障 lab',
+    tab_chaos: '混沌与稳缓存',
     tab_raw: '原始报文与磁带',
     empty_traces: '暂无抓包记录。点击右上角「实时模拟」或将 SDK 的 BASE_URL 指向此端口。',
     empty_select: '请在左侧瀑布流中选择一条请求进行检查。',
+    btn_copy_curl: '复制 curl 命令',
+    btn_copy_env: '复制代理环境变量',
+    card_token_budget: 'Token 构成分布',
+    card_system_prompt: '系统提示词',
+    card_conversation: '对话与工具调用',
+    card_compare: '对比基准轮次（Turn A）与当前轮次（Turn B）',
+    opt_auto_prev: '自动（上一轮）',
+    btn_copy_fix: '复制修复代码片段',
+    card_replay_overrides: '重放请求参数微调',
+    btn_run_replay: '执行重放与对比',
+    card_replay_delta: '重放差异与指标变化',
+    card_chaos_rules: '实时混沌故障注入规则',
+    btn_test_chaos: '立即触发测试',
+    btn_apply_chaos: '应用混沌配置',
+    lbl_enable_chaos: '启用混沌故障注入',
+    card_stabilizer: '请求级 Prompt 缓存自动稳定器（--stabilize-cache）',
+    btn_save_stab: '保存稳缓存配置',
+    lbl_enable_stab: '启用自动请求前缀稳定化',
+    lbl_sort_tools: '转发前按名称字母序重排 tools[]（彻底消除 TOOL_ORDER_DRIFT）',
+    lbl_inject_cc: '缺失时自动注入 Anthropic cache_control: { type: "ephemeral" } 断点',
+    card_ci_cmd: 'CI 离线回放命令',
+    btn_dl_cassette: '下载 .oscillo.json 磁带',
+    card_raw_req: '已脱敏请求 JSON',
+    card_raw_resp: '响应 JSON',
   },
 };
 
@@ -370,7 +418,7 @@ function renderOverviewTab(body, trace) {
       el('div', { style: 'display:flex;gap:6px;' }, [
         el('button', {
           class: 'btn btn-ghost',
-          text: 'Copy as curl',
+          text: t('btn_copy_curl'),
           onclick: () => {
             const base = state.status?.url || location.origin;
             const keyHeader = trace.provider === 'anthropic'
@@ -386,7 +434,7 @@ function renderOverviewTab(body, trace) {
         }),
         el('button', {
           class: 'btn btn-ghost',
-          text: 'Copy Env Setup',
+          text: t('btn_copy_env'),
           onclick: () => {
             const base = state.status?.url || location.origin;
             navigator.clipboard?.writeText(`OPENAI_BASE_URL=${base}/v1\nANTHROPIC_BASE_URL=${base}`);
@@ -434,7 +482,7 @@ function renderOverviewTab(body, trace) {
   );
 
   body.appendChild(el('div', { class: 'card' }, [
-    el('div', { class: 'card-title', text: 'Token Budget Breakdown' }),
+    el('div', { class: 'card-title', text: t('card_token_budget') }),
     bar,
     legend,
   ]));
@@ -442,14 +490,14 @@ function renderOverviewTab(body, trace) {
   // System Prompt
   if (trace.systemPrompt) {
     body.appendChild(el('div', { class: 'card' }, [
-      el('div', { class: 'card-title', text: `System Prompt (${trace.hasCacheControl ? 'cache_control enabled' : 'no cache_control'})` }),
+      el('div', { class: 'card-title', text: `${t('card_system_prompt')} (${trace.hasCacheControl ? 'cache_control enabled' : 'no cache_control'})` }),
       el('pre', { class: 'code-pre', text: trace.systemPrompt }),
     ]));
   }
 
   // Messages & Response
   const msgCard = el('div', { class: 'card' }, [
-    el('div', { class: 'card-title', text: `Conversation (${trace.messages.length} input messages)` }),
+    el('div', { class: 'card-title', text: `${t('card_conversation')} (${trace.messages.length})` }),
   ]);
   for (const m of trace.messages) {
     msgCard.appendChild(el('div', { class: 'msg-item' }, [
@@ -509,7 +557,7 @@ async function renderXRayTab(body, trace) {
       renderInspector();
     },
   }, [
-    el('option', { value: '', text: 'Auto (previous turn)', selected: !state.compareAId }),
+    el('option', { value: '', text: t('opt_auto_prev'), selected: !state.compareAId }),
     ...state.traces
       .filter((tr) => tr.id !== trace.id)
       .map((tr) => el('option', { value: tr.id, text: `${tr.id} · ${tr.model}`, selected: state.compareAId === tr.id })),
@@ -517,7 +565,7 @@ async function renderXRayTab(body, trace) {
 
   body.appendChild(el('div', { class: 'card' }, [
     el('div', { class: 'card-title' }, [
-      el('span', { text: 'Compare Baseline (Turn A) vs Selected (Turn B)' }),
+      el('span', { text: t('card_compare') }),
       selectA,
     ]),
     !diag
@@ -547,7 +595,7 @@ function renderDiagnosisBlock(diag) {
     ? el('div', { style: 'margin-top:8px;display:flex;gap:6px;' }, [
         el('button', {
           class: 'btn btn-accent',
-          text: 'Copy Fix Snippet',
+          text: t('btn_copy_fix'),
           onclick: () => {
             navigator.clipboard?.writeText(fixSnippetForCause(diag.rootCause));
             toast(`Copied fix snippet for ${diag.rootCause}`);
@@ -584,7 +632,7 @@ function renderReplayTab(body, trace) {
   sysArea.value = trace.systemPrompt || '';
   const runBtn = el('button', {
     class: 'btn btn-accent',
-    text: 'Run Replay & Diff',
+    text: t('btn_run_replay'),
     onclick: async () => {
       runBtn.disabled = true;
       runBtn.textContent = 'Replaying...';
@@ -605,13 +653,13 @@ function renderReplayTab(body, trace) {
         toast(`Replay failed: ${err.message}`);
       } finally {
         runBtn.disabled = false;
-        runBtn.textContent = 'Run Replay & Diff';
+        runBtn.textContent = t('btn_run_replay');
       }
     },
   });
 
   body.appendChild(el('div', { class: 'card' }, [
-    el('div', { class: 'card-title' }, [el('span', { text: 'Replay Request Overrides' }), runBtn]),
+    el('div', { class: 'card-title' }, [el('span', { text: t('card_replay_overrides') }), runBtn]),
     el('div', { class: 'form-grid' }, [
       el('div', { class: 'field' }, [el('label', { text: 'Model' }), modelInput]),
       el('div', { class: 'field' }, [el('label', { text: 'Temperature' }), tempInput]),
@@ -622,7 +670,7 @@ function renderReplayTab(body, trace) {
   if (state.lastReplay && state.lastReplay.originalTraceId === trace.id) {
     const r = state.lastReplay;
     body.appendChild(el('div', { class: 'card' }, [
-      el('div', { class: 'card-title', text: 'Replay Delta & Diff' }),
+      el('div', { class: 'card-title', text: t('card_replay_delta') }),
       el('div', { class: 'meta-grid', style: 'margin-bottom:10px;' }, [
         metaBox('Latency Delta', `${r.latencyDeltaMs >= 0 ? '+' : ''}${r.latencyDeltaMs}ms`),
         metaBox('Token Delta', `${r.tokenDelta >= 0 ? '+' : ''}${r.tokenDelta}`),
@@ -652,7 +700,7 @@ function renderChaosTab(body) {
 
   const saveBtn = el('button', {
     class: 'btn btn-danger',
-    text: 'Apply Chaos Config',
+    text: t('btn_apply_chaos'),
     onclick: async () => {
       try {
         const res = await api('/_oscillo/api/chaos', {
@@ -680,7 +728,7 @@ function renderChaosTab(body) {
 
   const testBtn = el('button', {
     class: 'btn',
-    text: 'Test Chaos Now',
+    text: t('btn_test_chaos'),
     onclick: async () => {
       await api('/_oscillo/api/demo/simulate', {
         method: 'POST',
@@ -693,10 +741,10 @@ function renderChaosTab(body) {
 
   body.appendChild(el('div', { class: 'card' }, [
     el('div', { class: 'card-title' }, [
-      el('span', { text: 'Live Chaos Engineering Rules' }),
+      el('span', { text: t('card_chaos_rules') }),
       el('div', { style: 'display:flex;gap:6px;' }, [testBtn, saveBtn]),
     ]),
-    el('label', { class: 'toggle-chip', style: 'margin-bottom:12px;font-size:13px;color:var(--text);font-weight:700;' }, [enabled, 'Enable Chaos Fault Injection']),
+    el('label', { class: 'toggle-chip', style: 'margin-bottom:12px;font-size:13px;color:var(--text);font-weight:700;' }, [enabled, t('lbl_enable_chaos')]),
     el('div', { class: 'form-grid' }, [
       el('div', { class: 'field' }, [el('label', { text: '429 Rate Limit (%)' }), r429]),
       el('div', { class: 'field' }, [el('label', { text: '529 Overloaded (%)' }), r529]),
@@ -718,7 +766,7 @@ function renderChaosTab(body) {
 
   const saveStabBtn = el('button', {
     class: 'btn btn-accent',
-    text: 'Save Auto-Stabilizer',
+    text: t('btn_save_stab'),
     onclick: async () => {
       try {
         const res = await api('/_oscillo/api/stabilizer', {
@@ -741,13 +789,13 @@ function renderChaosTab(body) {
 
   body.appendChild(el('div', { class: 'card' }, [
     el('div', { class: 'card-title' }, [
-      el('span', { text: 'In-Flight Prompt Cache Auto-Stabilizer (--stabilize-cache)' }),
+      el('span', { text: t('card_stabilizer') }),
       saveStabBtn,
     ]),
-    el('label', { class: 'toggle-chip', style: 'margin-bottom:10px;font-size:13px;color:var(--text);font-weight:700;' }, [stabEnabled, 'Enable Automatic Request Prefix Stabilization']),
+    el('label', { class: 'toggle-chip', style: 'margin-bottom:10px;font-size:13px;color:var(--text);font-weight:700;' }, [stabEnabled, t('lbl_enable_stab')]),
     el('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-bottom:10px;' }, [
-      el('label', { class: 'toggle-chip' }, [stabSort, 'Sort tools[] alphabetically before forwarding (prevents TOOL_ORDER_DRIFT)']),
-      el('label', { class: 'toggle-chip' }, [stabInject, 'Auto-inject Anthropic cache_control: { type: "ephemeral" } breakpoint when missing']),
+      el('label', { class: 'toggle-chip' }, [stabSort, t('lbl_sort_tools')]),
+      el('label', { class: 'toggle-chip' }, [stabInject, t('lbl_inject_cc')]),
     ]),
     el('div', { class: 'form-grid' }, [
       el('div', { class: 'field' }, [el('label', { text: 'Min Prefix Tokens for Breakpoint' }), stabMin]),
@@ -758,10 +806,10 @@ function renderChaosTab(body) {
 function renderRawTab(body, trace) {
   body.appendChild(el('div', { class: 'card' }, [
     el('div', { class: 'card-title' }, [
-      el('span', { text: 'CI Cassette Replay Command' }),
+      el('span', { text: t('card_ci_cmd') }),
       el('button', {
         class: 'btn btn-accent',
-        text: 'Download .oscillo.json',
+        text: t('btn_dl_cassette'),
         onclick: exportCassetteFile,
       }),
     ]),
@@ -769,12 +817,12 @@ function renderRawTab(body, trace) {
   ]));
 
   body.appendChild(el('div', { class: 'card' }, [
-    el('div', { class: 'card-title', text: 'Redacted Request JSON' }),
+    el('div', { class: 'card-title', text: t('card_raw_req') }),
     el('pre', { class: 'code-pre', text: JSON.stringify(trace.rawRequest, null, 2) }),
   ]));
 
   body.appendChild(el('div', { class: 'card' }, [
-    el('div', { class: 'card-title', text: 'Response JSON' }),
+    el('div', { class: 'card-title', text: t('card_raw_resp') }),
     el('pre', { class: 'code-pre', text: JSON.stringify(trace.rawResponse, null, 2) }),
   ]));
 

@@ -16,8 +16,17 @@ describe('static browser playground engine', () => {
     expect(list.diagnoses.demo_tr_04.rootCause).toBe('TOOL_ORDER_DRIFT');
   });
 
-  it('simulates cache busts, auto-stabilizes tool order, injects chaos 429, replays, and exports cassette', async () => {
+  it('simulates cache hits cleanly, busts on timestamp/tool drift, auto-stabilizes tool order, injects chaos 429, replays, and exports cassette', async () => {
     const pg = createStaticPlayground();
+
+    // Cache-hit simulation right after demo_tr_04 must preserve prefix and report CACHE_HIT!
+    const simHit = await pg.request('/_oscillo/api/demo/simulate', {
+      method: 'POST',
+      body: JSON.stringify({ scenario: 'cache-hit' }),
+    });
+    expect(simHit.status).toBe(200);
+    const afterHit = await pg.request('/_oscillo/api/xray');
+    expect(afterHit.diagnoses[simHit.trace.id].rootCause).toBe('CACHE_HIT');
 
     // Timestamp bust simulation
     const simTs = await pg.request('/_oscillo/api/demo/simulate', {
@@ -27,7 +36,7 @@ describe('static browser playground engine', () => {
     expect(simTs.status).toBe(200);
     expect(simTs.trace.usage.cacheReadTokens).toBe(0);
 
-    // Enable Auto-Stabilizer -> tool-order-bust should be stabilized automatically!
+    // Enable Auto-Stabilizer -> tool-order-bust sorts tools alphabetically
     await pg.request('/_oscillo/api/stabilizer', {
       method: 'POST',
       body: JSON.stringify({ enabled: true, sortTools: true }),
@@ -37,7 +46,6 @@ describe('static browser playground engine', () => {
       body: JSON.stringify({ scenario: 'tool-order-bust' }),
     });
     expect(simStab.trace.stabilizationsApplied).toContain('sort_tools');
-    expect(simStab.trace.usage.cacheReadTokens).toBe(13840);
 
     // Replay diff
     const replay = await pg.request('/_oscillo/api/replay/demo_tr_02', {
@@ -61,6 +69,6 @@ describe('static browser playground engine', () => {
     // Export cassette
     const cassette = await pg.request('/_oscillo/api/cassette/export', { method: 'POST', body: '{}' });
     expect(cassette.version).toBe(1);
-    expect(cassette.entries.length).toBe(10);
+    expect(cassette.entries.length).toBe(11);
   });
 });

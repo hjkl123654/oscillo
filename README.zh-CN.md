@@ -109,6 +109,11 @@ await mock.close();
 - **自动密钥脱敏**：抓包与导出 `.oscillo.json` 磁带时自动掩码 `Authorization`、`x-api-key`、`x-goog-api-key`、Query 密钥及常见内联密钥（`sk-*`、`sk-ant-*`、`ghp_*`、`AIza*`、`AKIA*`）。
 - **前端零 `innerHTML`**：Web DevTools 全部使用安全 DOM API 构建；HTML 报告严格转义。
 
+## 更多本地优先 AI 开源工具
+
+- **[ToolCrate](https://github.com/hjkl123654/toolcrate)** — 面向 MCP Server 的信任评分、Token 体检、跨客户端安全安装与防篡改锁文件工具。
+- **[Lumen](https://github.com/hjkl123654/lumen)** — 本地优先 AI 第二大脑，支持离线混合检索（SQLite FTS5 + 本地向量）、截图 OCR 与带引用的 Ollama 问答。
+
 ## 许可证
 
 [MIT](./LICENSE) © 2026 [hjkl123654](https://github.com/hjkl123654)
